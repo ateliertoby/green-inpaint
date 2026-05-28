@@ -61,22 +61,16 @@ export class CanvasEditor {
     }
   }
 
-  getComposite() {
-    const w = this.imageCanvas.width;
-    const h = this.imageCanvas.height;
-    const tempCanvas = document.createElement('canvas');
-    tempCanvas.width = w;
-    tempCanvas.height = h;
-    const ctx = tempCanvas.getContext('2d');
-    ctx.drawImage(this.imageCanvas, 0, 0);
-    ctx.drawImage(this.drawCanvas, 0, 0);
-    return ctx.getImageData(0, 0, w, h);
-  }
-
-  getImageOnly() {
+  getImageData() {
     const w = this.imageCanvas.width;
     const h = this.imageCanvas.height;
     return this.imageCtx.getImageData(0, 0, w, h);
+  }
+
+  getDrawMask() {
+    const w = this.drawCanvas.width;
+    const h = this.drawCanvas.height;
+    return this.drawCtx.getImageData(0, 0, w, h);
   }
 
   clear() {
@@ -118,7 +112,13 @@ export class CanvasEditor {
     c.addEventListener('touchstart', (e) => {
       e.preventDefault();
       if (e.touches.length >= 2) {
-        if (this.drawing) { this.drawing = false; }
+        if (this.drawing) {
+          this.drawing = false;
+          this.drawCtx.clearRect(0, 0, this.drawCanvas.width, this.drawCanvas.height);
+          if (this.strokes.length > 0) {
+            this.drawCtx.putImageData(this.strokes[this.strokes.length - 1], 0, 0);
+          }
+        }
         this.isPinching = true;
         this.lastPinchDist = this._pinchDist(e.touches[0], e.touches[1]);
         this.lastPinchCenter = this._pinchCenter(e.touches[0], e.touches[1]);

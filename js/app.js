@@ -1,5 +1,5 @@
 import { CanvasEditor } from './canvas.js';
-import { inpaintGreen } from './process.js';
+import { inpaintMask } from './process.js';
 
 const screens = {
   pick: document.getElementById('screen-pick'),
@@ -59,14 +59,13 @@ document.getElementById('btn-back').addEventListener('click', () => {
 document.getElementById('btn-process').addEventListener('click', async () => {
   loading.classList.remove('hidden');
   try {
-    const composite = editor.getComposite();
-    const original = editor.getImageOnly();
+    const original = editor.getImageData();
+    const drawMask = editor.getDrawMask();
     const w = editor.imageCanvas.width;
     const h = editor.imageCanvas.height;
 
-    // Run in next frame to let loading overlay render
     await new Promise(r => requestAnimationFrame(r));
-    const result = await inpaintGreen(composite, original, w, h);
+    const result = await inpaintMask(original, drawMask, w, h);
 
     resultCanvas.width = w;
     resultCanvas.height = h;
