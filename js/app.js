@@ -25,8 +25,8 @@ const loading = document.getElementById('loading-overlay');
 document.getElementById('file-input').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  await editor.loadImage(file);
   showScreen('draw');
+  await editor.loadImage(file);
 });
 
 // Brush size
