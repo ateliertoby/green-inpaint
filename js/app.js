@@ -45,6 +45,9 @@ eraserBtn.addEventListener('click', () => {
 // Undo
 document.getElementById('btn-undo').addEventListener('click', () => editor.undo());
 
+// Reset zoom
+document.getElementById('btn-reset-zoom').addEventListener('click', () => editor.resetZoom());
+
 // Back to pick
 document.getElementById('btn-back').addEventListener('click', () => {
   editor.clear();
