@@ -1,0 +1,150 @@
+export class CanvasEditor {
+  constructor(imageCanvas, drawCanvas, container) {
+    this.imageCanvas = imageCanvas;
+    this.imageCtx = imageCanvas.getContext('2d');
+    this.drawCanvas = drawCanvas;
+    this.drawCtx = drawCanvas.getContext('2d');
+    this.container = container;
+
+    this.brushSize = 20;
+    this.erasing = false;
+    this.drawing = false;
+    this.strokes = [];       // saved ImageData per stroke for undo
+    this.originalImage = null;
+
+    this._bindEvents();
+  }
+
+  loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        this.originalImage = img;
+        const maxW = this.container.clientWidth;
+        const maxH = this.container.clientHeight;
+        const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+
+        this.imageCanvas.width = w;
+        this.imageCanvas.height = h;
+        this.drawCanvas.width = w;
+        this.drawCanvas.height = h;
+
+        this.imageCtx.drawImage(img, 0, 0, w, h);
+        this.drawCtx.clearRect(0, 0, w, h);
+        this.strokes = [];
+        resolve({ w, h });
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  setBrushSize(size) { this.brushSize = size; }
+  setEraser(on) { this.erasing = on; }
+
+  undo() {
+    if (this.strokes.length === 0) return;
+    this.strokes.pop();
+    this.drawCtx.clearRect(0, 0, this.drawCanvas.width, this.drawCanvas.height);
+    if (this.strokes.length > 0) {
+      this.drawCtx.putImageData(this.strokes[this.strokes.length - 1], 0, 0);
+    }
+  }
+
+  getComposite() {
+    const w = this.imageCanvas.width;
+    const h = this.imageCanvas.height;
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = w;
+    tempCanvas.height = h;
+    const ctx = tempCanvas.getContext('2d');
+    ctx.drawImage(this.imageCanvas, 0, 0);
+    ctx.drawImage(this.drawCanvas, 0, 0);
+    return ctx.getImageData(0, 0, w, h);
+  }
+
+  getImageOnly() {
+    const w = this.imageCanvas.width;
+    const h = this.imageCanvas.height;
+    return this.imageCtx.getImageData(0, 0, w, h);
+  }
+
+  clear() {
+    this.drawCtx.clearRect(0, 0, this.drawCanvas.width, this.drawCanvas.height);
+    this.strokes = [];
+  }
+
+  _bindEvents() {
+    const c = this.drawCanvas;
+    c.addEventListener('touchstart', (e) => { e.preventDefault(); this._startStroke(e.touches[0]); }, { passive: false });
+    c.addEventListener('touchmove', (e) => { e.preventDefault(); this._moveStroke(e.touches[0]); }, { passive: false });
+    c.addEventListener('touchend', (e) => { e.preventDefault(); this._endStroke(); }, { passive: false });
+    c.addEventListener('mousedown', (e) => this._startStroke(e));
+    c.addEventListener('mousemove', (e) => { if (this.drawing) this._moveStroke(e); });
+    c.addEventListener('mouseup', () => this._endStroke());
+    c.addEventListener('mouseleave', () => { if (this.drawing) this._endStroke(); });
+  }
+
+  _getPos(e) {
+    const rect = this.drawCanvas.getBoundingClientRect();
+    const scaleX = this.drawCanvas.width / rect.width;
+    const scaleY = this.drawCanvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  _startStroke(e) {
+    this.drawing = true;
+    this.lastPos = this._getPos(e);
+    this._drawDot(this.lastPos);
+  }
+
+  _moveStroke(e) {
+    if (!this.drawing) return;
+    const pos = this._getPos(e);
+    this._drawLine(this.lastPos, pos);
+    this.lastPos = pos;
+  }
+
+  _endStroke() {
+    if (!this.drawing) return;
+    this.drawing = false;
+    this.strokes.push(this.drawCtx.getImageData(0, 0, this.drawCanvas.width, this.drawCanvas.height));
+  }
+
+  _drawDot(pos) {
+    const ctx = this.drawCtx;
+    ctx.beginPath();
+    if (this.erasing) {
+      ctx.globalCompositeOperation = 'destination-out';
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#00FF00';
+    }
+    ctx.arc(pos.x, pos.y, this.brushSize / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  _drawLine(from, to) {
+    const ctx = this.drawCtx;
+    ctx.beginPath();
+    if (this.erasing) {
+      ctx.globalCompositeOperation = 'destination-out';
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = '#00FF00';
+    }
+    ctx.lineWidth = this.brushSize;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(to.x, to.y);
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+}
