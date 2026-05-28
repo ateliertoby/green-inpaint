@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Green Inpaint</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <!-- Screen: Pick photo -->
+  <div id="screen-pick" class="screen active">
+    <h1>Green Inpaint</h1>
+    <p>Pick a photo, mark areas in green, remove them.</p>
+    <label class="pick-btn" for="file-input">Choose Photo</label>
+    <input type="file" id="file-input" accept="image/*">
+  </div>
+
+  <!-- Screen: Draw -->
+  <div id="screen-draw" class="screen">
+    <div class="toolbar">
+      <button id="btn-back" aria-label="Back">&larr;</button>
+      <div class="brush-controls">
+        <button id="btn-eraser" aria-label="Eraser">Eraser</button>
+        <label for="brush-size">Size</label>
+        <input type="range" id="brush-size" min="5" max="80" value="20">
+      </div>
+      <button id="btn-undo" aria-label="Undo">Undo</button>
+    </div>
+    <div id="canvas-container">
+      <canvas id="canvas-image"></canvas>
+      <canvas id="canvas-draw"></canvas>
+    </div>
+    <button id="btn-process" class="action-btn">Process</button>
+  </div>
+
+  <!-- Screen: Result -->
+  <div id="screen-result" class="screen">
+    <div class="toolbar">
+      <button id="btn-back-result" aria-label="Back">&larr;</button>
+    </div>
+    <div id="result-container">
+      <canvas id="canvas-result"></canvas>
+    </div>
+    <div class="result-actions">
+      <button id="btn-save" class="action-btn">Save</button>
+      <button id="btn-retry" class="action-btn secondary">Mark Again</button>
+    </div>
+  </div>
+
+  <div id="loading-overlay" class="hidden">
+    <div class="spinner"></div>
+    <p>Processing...</p>
+  </div>
+
+  <script async src="https://docs.opencv.org/4.9.0/opencv.js" onload="window.cvReady=true"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
