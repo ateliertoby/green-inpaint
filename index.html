@@ -14,7 +14,7 @@
   <!-- Screen: Pick photo -->
   <div id="screen-pick" class="screen active">
     <h1>Green Inpaint</h1>
-    <p>Pick a photo, mark areas in green, remove them.</p>
+    <p>Pick a photo, draw rectangles over areas to remove.</p>
     <label class="pick-btn" for="file-input">Choose Photo</label>
     <input type="file" id="file-input" accept="image/*">
   </div>
@@ -23,13 +23,9 @@
   <div id="screen-draw" class="screen">
     <div class="toolbar">
       <button id="btn-back" aria-label="Back">&larr;</button>
-      <div class="brush-controls">
-        <button id="btn-eraser" aria-label="Eraser">Eraser</button>
-        <label for="brush-size">Size</label>
-        <input type="range" id="brush-size" min="5" max="80" value="20">
-      </div>
-      <button id="btn-undo" aria-label="Undo">Undo</button>
-      <button id="btn-reset-zoom" aria-label="Reset Zoom">1:1</button>
+      <span class="toolbar-spacer"></span>
+      <button id="btn-undo">Undo</button>
+      <button id="btn-reset-zoom">1:1</button>
     </div>
     <div id="canvas-container">
       <canvas id="canvas-image"></canvas>

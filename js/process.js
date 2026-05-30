@@ -7,18 +7,15 @@ function waitForCV() {
   });
 }
 
-export async function inpaintMask(originalImageData, drawMaskData, width, height) {
+export async function inpaintMask(originalImageData, maskImageData, width, height) {
   await waitForCV();
 
   const original = cv.matFromImageData(originalImageData);
-  const drawLayer = cv.matFromImageData(drawMaskData);
+  const maskRgba = cv.matFromImageData(maskImageData);
 
   const channels = new cv.MatVector();
-  cv.split(drawLayer, channels);
-  const alphaMask = channels.get(3);
-
-  const mask = new cv.Mat();
-  cv.threshold(alphaMask, mask, 0, 255, cv.THRESH_BINARY);
+  cv.split(maskRgba, channels);
+  const mask = channels.get(0);
 
   const kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, new cv.Size(3, 3));
   const dilated = new cv.Mat();
@@ -39,7 +36,7 @@ export async function inpaintMask(originalImageData, drawMaskData, width, height
   );
 
   channels.delete();
-  [original, drawLayer, alphaMask, mask, kernel, dilated, origRgb, result, resultRgba].forEach(m => m.delete());
+  [original, maskRgba, mask, kernel, dilated, origRgb, result, resultRgba].forEach(m => m.delete());
 
   return output;
 }

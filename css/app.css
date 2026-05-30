@@ -52,15 +52,7 @@ body {
   font-size: 13px;
   cursor: pointer;
 }
-.toolbar button.active { background: #c0392b; }
-.brush-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 1;
-}
-.brush-controls label { font-size: 12px; color: #888; }
-#brush-size { flex: 1; max-width: 120px; }
+.toolbar-spacer { flex: 1; }
 
 /* Canvas */
 #canvas-container, #result-container {

@@ -29,19 +29,6 @@ document.getElementById('file-input').addEventListener('change', async (e) => {
   await editor.loadImage(file);
 });
 
-// Brush size
-document.getElementById('brush-size').addEventListener('input', (e) => {
-  editor.setBrushSize(Number(e.target.value));
-});
-
-// Eraser toggle
-const eraserBtn = document.getElementById('btn-eraser');
-eraserBtn.addEventListener('click', () => {
-  const on = !eraserBtn.classList.contains('active');
-  eraserBtn.classList.toggle('active', on);
-  editor.setEraser(on);
-});
-
 // Undo
 document.getElementById('btn-undo').addEventListener('click', () => editor.undo());
 
@@ -55,17 +42,16 @@ document.getElementById('btn-back').addEventListener('click', () => {
   showScreen('pick');
 });
 
-// Process
+// Process at full resolution
 document.getElementById('btn-process').addEventListener('click', async () => {
   loading.classList.remove('hidden');
   try {
-    const original = editor.getImageData();
-    const drawMask = editor.getDrawMask();
-    const w = editor.imageCanvas.width;
-    const h = editor.imageCanvas.height;
+    const { w, h } = editor.getFullResDimensions();
+    const original = editor.getFullResImageData();
+    const mask = editor.getFullResMask();
 
     await new Promise(r => requestAnimationFrame(r));
-    const result = await inpaintMask(original, drawMask, w, h);
+    const result = await inpaintMask(original, mask, w, h);
 
     resultCanvas.width = w;
     resultCanvas.height = h;
@@ -102,7 +88,7 @@ function downloadBlob(blob) {
   URL.revokeObjectURL(a.href);
 }
 
-// Mark again — go back to draw screen with marks cleared
+// Mark again
 document.getElementById('btn-retry').addEventListener('click', () => {
   editor.clear();
   showScreen('draw');
