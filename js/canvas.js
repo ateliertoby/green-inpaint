@@ -99,12 +99,9 @@ export class CanvasEditor {
     const s = this.displayScale;
     ctx.clearRect(0, 0, this.drawCanvas.width, this.drawCanvas.height);
 
-    ctx.fillStyle = 'rgba(0, 255, 0, 0.45)';
-    ctx.strokeStyle = '#00FF00';
-    ctx.lineWidth = 2;
+    ctx.fillStyle = '#00FF00';
     for (const r of this.rects) {
       ctx.fillRect(r.x * s, r.y * s, r.w * s, r.h * s);
-      ctx.strokeRect(r.x * s, r.y * s, r.w * s, r.h * s);
     }
 
     if (this.currentRect) {
