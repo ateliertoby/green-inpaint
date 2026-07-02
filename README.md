@@ -2,6 +2,8 @@
 
 Draw a rectangle over anything in a photo and it disappears, inpainted from the surrounding pixels — entirely on your phone, no upload.
 
+Live at [green-inpaint.ateliertoby.com](https://green-inpaint.ateliertoby.com).
+
 ## Why this exists
 
 Mall parking-rebate systems OCR your receipt photo and routinely misread it — stray characters next to the date break the parse, so masking the irrelevant text is the difference between an automatic rebate and doing it by hand. It also hides details that shouldn't be shared. iOS Photos' Clean Up leaves black smudges and takes too many steps; this does the job in seconds.
