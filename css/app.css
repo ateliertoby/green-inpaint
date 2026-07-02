@@ -86,6 +86,8 @@ body {
   flex-shrink: 0;
 }
 .action-btn.secondary { background: #333; }
+.action-btn:disabled { background: #333; color: #777; cursor: default; }
+.action-btn.error { background: #7d2d2d; }
 .result-actions { display: flex; gap: 0; }
 .result-actions .action-btn { flex: 1; }
 

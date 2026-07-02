@@ -1,5 +1,5 @@
-const CACHE_NAME = 'green-inpaint-v1';
-const OPENCV_URL = 'https://docs.opencv.org/4.9.0/opencv.js';
+const CACHE_NAME = 'green-inpaint-v2';
+const OPENCV_PATH = '/js/vendor/opencv-4.9.0.js';
 
 const APP_SHELL = [
   '/',
@@ -8,14 +8,13 @@ const APP_SHELL = [
   '/js/app.js',
   '/js/canvas.js',
   '/js/process.js',
+  OPENCV_PATH,
   '/icons/icon-192.png',
 ];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll([...APP_SHELL, OPENCV_URL])
-    )
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
   );
   self.skipWaiting();
 });
@@ -30,10 +29,8 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  const url = e.request.url;
-
-  // Cache-first for OpenCV.js (large, versioned)
-  if (url === OPENCV_URL) {
+  // Cache-first for OpenCV.js (large, filename is versioned)
+  if (new URL(e.request.url).pathname === OPENCV_PATH) {
     e.respondWith(
       caches.match(e.request).then(r => r || fetch(e.request).then(res => {
         const clone = res.clone();

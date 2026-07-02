@@ -1,8 +1,27 @@
 function waitForCV() {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     if (typeof cv !== 'undefined' && cv.Mat) { resolve(); return; }
+    const started = Date.now();
+    let loadedAt = null;
     const check = setInterval(() => {
-      if (typeof cv !== 'undefined' && cv.Mat) { clearInterval(check); resolve(); }
+      if (typeof cv !== 'undefined' && cv.Mat) { clearInterval(check); resolve(); return; }
+      if (window.cvLoadError) {
+        clearInterval(check);
+        reject(new Error('OpenCV engine failed to load — retry with the Process button'));
+        return;
+      }
+      if (window.cvReady) {
+        if (loadedAt === null) loadedAt = Date.now();
+        else if (Date.now() - loadedAt > 20000) {
+          clearInterval(check);
+          reject(new Error('OpenCV engine failed to initialise'));
+          return;
+        }
+      }
+      if (Date.now() - started > 60000) {
+        clearInterval(check);
+        reject(new Error('OpenCV engine not ready after 60s'));
+      }
     }, 100);
   });
 }

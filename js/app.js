@@ -21,6 +21,67 @@ const editor = new CanvasEditor(
 const resultCanvas = document.getElementById('canvas-result');
 const loading = document.getElementById('loading-overlay');
 
+// OpenCV engine lifecycle: vendored script injected here so load failures
+// are observable — button stays gated until cv is actually usable.
+const processBtn = document.getElementById('btn-process');
+let engineState = 'loading'; // 'loading' | 'ready' | 'error'
+
+function setEngineUI() {
+  if (engineState === 'ready') {
+    processBtn.disabled = false;
+    processBtn.textContent = 'Process';
+    processBtn.classList.remove('error');
+  } else if (engineState === 'error') {
+    processBtn.disabled = false;
+    processBtn.textContent = 'Engine failed — Retry';
+    processBtn.classList.add('error');
+  } else {
+    processBtn.disabled = true;
+    processBtn.textContent = 'Loading engine…';
+    processBtn.classList.remove('error');
+  }
+}
+
+function watchEngine() {
+  let loadedAt = null;
+  const check = setInterval(() => {
+    if (typeof cv !== 'undefined' && cv.Mat) {
+      clearInterval(check);
+      engineState = 'ready';
+    } else if (window.cvLoadError) {
+      clearInterval(check);
+      engineState = 'error';
+    } else if (window.cvReady) {
+      // script executed but WASM runtime never initialised
+      if (loadedAt === null) loadedAt = Date.now();
+      else if (Date.now() - loadedAt > 20000) {
+        clearInterval(check);
+        engineState = 'error';
+      }
+    }
+    setEngineUI();
+  }, 200);
+  setEngineUI();
+}
+
+function loadEngine() {
+  window.cvReady = false;
+  window.cvLoadError = false;
+  const old = document.getElementById('opencv-script');
+  if (old) old.remove();
+  const s = document.createElement('script');
+  s.id = 'opencv-script';
+  s.async = true;
+  s.src = 'js/vendor/opencv-4.9.0.js';
+  s.onload = () => { window.cvReady = true; };
+  s.onerror = () => { window.cvLoadError = true; };
+  document.head.appendChild(s);
+  engineState = 'loading';
+  watchEngine();
+}
+
+loadEngine();
+
 // Pick photo
 document.getElementById('file-input').addEventListener('change', async (e) => {
   const file = e.target.files[0];
@@ -43,7 +104,9 @@ document.getElementById('btn-back').addEventListener('click', () => {
 });
 
 // Process at full resolution
-document.getElementById('btn-process').addEventListener('click', async () => {
+processBtn.addEventListener('click', async () => {
+  if (engineState === 'error') { loadEngine(); return; }
+  if (engineState !== 'ready') return;
   loading.classList.remove('hidden');
   try {
     const { w, h } = editor.getFullResDimensions();
@@ -58,7 +121,8 @@ document.getElementById('btn-process').addEventListener('click', async () => {
     resultCanvas.getContext('2d').putImageData(result, 0, 0);
     showScreen('result');
   } catch (err) {
-    alert('Processing failed: ' + err.message);
+    // cv WASM aborts can throw numbers/strings, not Error objects
+    alert('Processing failed: ' + ((err && err.message) ? err.message : String(err)));
   } finally {
     loading.classList.add('hidden');
   }
